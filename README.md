@@ -1,8 +1,15 @@
 # SEED
 
+## One observation
+
+Run `uv run engine/seed.py --open` from this checkout. One tap records what happened when you tried a fix. The coordinator finds related problems, keeps evidence separate and collects new public leads automatically. Local Ollama turns suitable leads into new cards.
+
+[How to run the coordinator](engine/README.md)
+
+
 [Explore the problem graph](model/README.md) · Eight domains, four candidate connections and one rejected analogy.
 
-## What did AI miss?
+## Earlier standalone prototype · What did AI miss?
 
 [Download SEED.html](https://github.com/rorycosgrove/seed/raw/refs/heads/main/SEED.html) and open it in your browser. No installation or account required.
 

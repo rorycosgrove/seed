@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEED · One observation</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#153a32;background:#f4f4eb;font:16px/1.5 system-ui,sans-serif}
+main{width:min(100% - 32px,690px);margin:auto;padding:clamp(16px,5vh,58px) 0}
+header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin-bottom:clamp(22px,6vh,60px)}
+.logo{font-size:23px;font-weight:840;letter-spacing:-.06em;display:flex;align-items:center;gap:8px}
+.logo:before{content:'';width:25px;height:25px;background:#1a5443;border-radius:22px 2px;box-shadow:inset 8px 0 #92c852}
+article{background:#fff;border-radius:28px;padding:clamp(21px,5vw,46px);box-shadow:0 12px 45px #284f3211}
+.label{font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:750;color:#46644c}
+h1{font:500 clamp(31px,5vw,46px)/1.13 Georgia,serif;letter-spacing:-.033em;margin:20px 0}
+p{margin:14px 0;color:#435d55}
+button,select{cursor:pointer;color:inherit;font:inherit;border:0;background:transparent}
+select{max-width:56%;padding:8px;border:1px solid #c9d2c8;border-radius:13px;font-size:14px}
+button{border-radius:16px;padding:14px 10px;font-weight:600;min-height:48px}
+button:hover,select:hover{background:#e2ebdc}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #217463;outline-offset:3px}
+button:disabled{opacity:.5}
+.answers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:27px}
+.answers button{border:1px solid #d5ded6;background:#f9faf7;display:grid;place-items:center;gap:6px}
+.answers button:hover{background:#e4f2dc;border-color:#629a64}
+.answers b{font:normal 26px/1 system-ui}
+.skip{width:100%;margin-top:8px;color:#52675f;font-size:14px}
+.primary{padding:14px 22px;background:#164637;color:white}
+.primary:hover{background:#255f4b}
+footer,small{font-size:13px;color:#54685f}
+footer{padding:20px 4px}
+a{color:inherit;text-underline-offset:3px}
+aside{padding:18px;border-radius:16px;background:#edf5e6;margin:20px 0}
+aside p:last-child{margin-bottom:0}
+svg{display:block;width:94px;height:60px}
+[hidden]{display:none}
+@media(max-width:450px){.answers{gap:5px}.answers button{font-size:14px;padding:12px 2px}svg{width:70px}header{margin-bottom:16px}}
+</style>
+<main>
+<header><div class="logo">SEED</div><select aria-label="Choose a topic" id="topic">
+<option value="">Any topic</option><option value="lifehacks">Everyday life</option><option value="gardening">Gardening</option><option value="music">Music</option><option value="cooking">Cooking</option><option value="crafts">Crafts</option></select></header>
+<article id="card" aria-live="polite">Finding one question…</article>
+<footer><span id="status"></span><a href="/graph.json" download="seed-graph.json">Download graph ↓</a></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const e=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+let token=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
+try{token=localStorage.seedBrowser||token;localStorage.seedBrowser=token}catch{}
+let current, busy=false, skipped=[]
+const icon='<svg viewBox="0 0 94 60" aria-hidden="true"><path d="M5 46 Q28 46 40 29 T89 10 M5 10 Q28 10 40 29 T89 46" fill="none" stroke="#90b8a0" stroke-width="2"/><g fill="#205948"><circle cx="6" cy="10" r="5"/><circle cx="88" cy="46" r="5"/></g><g fill="#add461"><circle cx="6" cy="46" r="5"/><circle cx="88" cy="10" r="5"/></g><circle cx="40" cy="29" r="8" fill="#184737" stroke="white" stroke-width="2"/></svg>'
+const show=html=>{$('card').innerHTML=html;window.scrollTo(0,0)}
+async function request(path,data,callback){
+ if(busy)return
+ busy=true;$('topic').disabled=true
+ try{
+  let res=await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,...data})})
+  if(!res.ok)throw Error()
+  callback(await res.json())
+ }catch{
+  show('<h1>Connection interrupted</h1><p>Retrying the same answer cannot add a second vote.</p><button class="primary" id="retry">Retry</button>')
+  $('retry').onclick=()=>request(path,data,callback)
+ }finally{busy=false;$('topic').disabled=false}
+}
+function next(){
+ request('next',{topic:$('topic').value,skip:skipped},data=>{
+  $('status').textContent=data.total+' cases · '+data.status
+  current=data.card
+  if(!current){
+   show('<div class="label">All clear</div><h1>Nothing needs you here.</h1><p>Try a different topic or come back another time.</p><button onclick="reset()">Check all topics</button>')
+   return
+  }
+  show('<div class="line"><span class="label">'+e(current.site)+'</span>'+icon+'</div><h1>'+e(current.ask)+'</h1><p>Only answer if you tried it yourself.</p><div class="answers"><button onclick="vote(0)"><b>↗</b>Helped</button><button onclick="vote(1)"><b>→</b>No change</button><button onclick="vote(2)"><b>↘</b>Worse</button></div><button class="skip" onclick="skip()">Haven’t tried it or unsure · Skip</button><small>Your response contributes to a shared count. No name needed.</small>')
+ })
+}
+function reset(){skipped=[];$('topic').value='';next()}
+function skip(){skipped.push(current.id);next()}
+function vote(i){
+ const value=['better','same','worse','undo'][i]
+ request('report',{id:current.id,value},d=>{
+  if(i===3||d.closed){
+   show('<h1>'+(d.closed?'Enough reports already.':'Response removed.')+'</h1><button class="primary" onclick="next()">Continue</button>')
+   return
+  }
+  const n=d.counts
+  const related=d.related.length?'<p><strong>A possible connection</strong><br>'+e(d.related[0])+'</p><p>'+e(d.principle)+'</p>':'<p>'+e(d.principle)+'</p>'
+  const license=['2.5','3.0','4.0'].includes(d.license)?'<a href="https://creativecommons.org/licenses/by-sa/'+d.license+'/" target="_blank" rel="noopener">CC BY-SA '+d.license+'</a>':'see source'
+  show('<span class="label">Observation saved</span><h1>'+['It helped you.','No change matters too.','You found a downside.'][i]+'</h1><p>'+e(d.action)+'</p><b>'+n.better+' helped · '+n.same+' unchanged · '+n.worse+' worse</b><p>Personal reports, not a controlled test.</p><aside>'+related+'<p><strong>Where it may fail</strong><br>'+e(d.limit)+'</p></aside><div class="line"><button class="primary" onclick="next()">Another question</button><button onclick="vote(3)">Undo</button></div><p><small>Adapted from <a target="_blank" rel="noopener" href="'+e(d.link)+'">'+e(d.author)+' on Stack Exchange</a> · '+license+'</small></p>')
+ })
+}
+$('topic').onchange=next
+next()
+</script>
+</html>
