@@ -1,5 +1,16 @@
 # SEED
 
+## What did AI miss?
+
+[Download SEED.html](https://github.com/rorycosgrove/seed/raw/refs/heads/main/SEED.html) and open it in your browser. No installation or account required.
+
+**The bread is free. Why is it still in the bin?** An AI suggests texting the community kitchen when the bakery closes. If you drive the van, you might know the route was fixed three hours earlier. That one detail changes the experiment.
+
+Pick one of eight fictional scenarios or start your own. Challenge the suggested fix, borrow a technique from another field and invite a firsthand observation by text. Enter the reply, revise the plan and compare two equivalent periods. Send the contributor a personal update showing what their observation changed.
+
+Your journal stays in this browser. Keep the file in the same location and export records you want to keep. Invitations and updates go through your own messaging app. The optional AI brief works by copying a prompt into a chat and pasting back JSON. Review the details before sharing them.
+
+
 **Anyone should be able to contribute something useful to a real problem in five minutes.**
 
 A shop worker knows when surplus food becomes available. A volunteer knows which evenings a van sits idle. A community kitchen knows how much it can accept. Each person holds a piece of a solution. How do they find one another, try it and share what they learn?
