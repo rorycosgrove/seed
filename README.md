@@ -1,5 +1,7 @@
 # SEED
 
+[Explore the problem graph](model/README.md) · Eight domains, four candidate connections and one rejected analogy.
+
 ## What did AI miss?
 
 [Download SEED.html](https://github.com/rorycosgrove/seed/raw/refs/heads/main/SEED.html) and open it in your browser. No installation or account required.

@@ -1,0 +1,526 @@
+{
+  "version": "0.1",
+  "mode": "illustration",
+  "records": {
+    "travel": {
+      "kind": "domain",
+      "text": "Public transport",
+      "origin": "ai"
+    },
+    "food": {
+      "kind": "domain",
+      "text": "Food redistribution",
+      "origin": "ai"
+    },
+    "late": {
+      "kind": "pattern",
+      "text": "Information arrives after a decision becomes costly to change",
+      "origin": "ai",
+      "mechanism": "The notification waits for certainty while the recipient must commit earlier."
+    },
+    "bus": {
+      "kind": "problem",
+      "text": "Passengers miss their connection",
+      "origin": "ai",
+      "domains": [
+        "travel"
+      ],
+      "context": "A feeder bus connects with the last departure.",
+      "goal": "Reduce missed connections"
+    },
+    "bus.why": {
+      "kind": "hypothesis",
+      "text": "Timing may explain the missed handoff.",
+      "origin": "ai",
+      "problem": "bus",
+      "pattern": "late",
+      "prediction": "The dispatcher learns about a delay only after departure.",
+      "disproof": "Missed connections persist even when advance warnings arrive and dispatch can act."
+    },
+    "bus.plan": {
+      "kind": "proposal",
+      "text": "Test earlier notice",
+      "origin": "ai",
+      "hypothesis": "bus.why",
+      "fix": "signal",
+      "action": "Give dispatch a provisional delay alert and confirm at arrival.",
+      "assumptions": [
+        "Dispatch can adjust the departure within an agreed window."
+      ]
+    },
+    "bread": {
+      "kind": "problem",
+      "text": "Surplus loaves go uncollected",
+      "origin": "ai",
+      "domains": [
+        "food"
+      ],
+      "context": "A bakery confirms surplus at closing.",
+      "goal": "Reduce uncollected loaves without wasting volunteer trips"
+    },
+    "bread.why": {
+      "kind": "hypothesis",
+      "text": "Timing may explain the missed handoff.",
+      "origin": "ai",
+      "problem": "bread",
+      "pattern": "late",
+      "prediction": "The driver fixes the route before the bakery sends its message.",
+      "disproof": "The driver regularly receives the message before planning the route."
+    },
+    "bread.plan": {
+      "kind": "proposal",
+      "text": "Test earlier notice",
+      "origin": "ai",
+      "hypothesis": "bread.why",
+      "fix": "signal",
+      "action": "Send an estimate before route planning and confirm quantity at closing.",
+      "assumptions": [
+        "The kitchen can decline without penalty."
+      ]
+    },
+    "signal": {
+      "kind": "fix",
+      "text": "Separate early warning from final confirmation",
+      "origin": "ai",
+      "mechanism": "An early estimate lets the recipient keep an option open."
+    },
+    "bridge": {
+      "kind": "transfer",
+      "text": "Could the dispatch idea help the bakery?",
+      "origin": "ai",
+      "fromProposal": "bus.plan",
+      "toProposal": "bread.plan",
+      "shared": "Both sides need information before a deadline.",
+      "difference": "Bread quantity can fall to zero even when the estimate was reasonable.",
+      "check": "Compare the last route change time with the earliest useful estimate."
+    },
+    "trip": {
+      "kind": "risk",
+      "text": "An unnecessary collection",
+      "origin": "ai",
+      "proposal": "bread.plan",
+      "harm": "A volunteer loses time on an empty trip.",
+      "mitigation": "Require confirmation before a detour.",
+      "stopIf": "A volunteer makes an empty detour."
+    },
+    "test": {
+      "kind": "trial",
+      "text": "Compare two sets of five matching weekdays",
+      "origin": "ai",
+      "proposal": "bread.plan",
+      "measure": "Uncollected surplus",
+      "unit": "loaves per five days",
+      "better": "lower",
+      "comparison": "Usual messages, then advance estimates. Record surplus offered each day."
+    },
+    "sample": {
+      "kind": "result",
+      "text": "Invented numbers for testing only",
+      "origin": "ai",
+      "trial": "test",
+      "before": 25,
+      "after": 12,
+      "limitations": "Total surplus could have fallen. No causal inference."
+    },
+    "counter": {
+      "kind": "evidence",
+      "text": "A driver says the route was still open at closing.",
+      "origin": "ai",
+      "target": "bread.why",
+      "stance": "challenges",
+      "source": "Fictional interview for this example."
+    },
+    "dose": {
+      "kind": "pattern",
+      "text": "A snapshot hides accumulated exposure",
+      "origin": "ai",
+      "mechanism": "Exposure depends on duration and intensity. The domain determines how to combine them."
+    },
+    "dose.fix": {
+      "kind": "fix",
+      "text": "Track exposure over time",
+      "origin": "ai",
+      "mechanism": "Keep an exposure history in the appropriate units."
+    },
+    "art.domain": {
+      "kind": "domain",
+      "text": "Museum conservation",
+      "origin": "ai"
+    },
+    "art": {
+      "kind": "problem",
+      "text": "A fabric display fades despite dim lights.",
+      "origin": "ai",
+      "domains": [
+        "art.domain"
+      ],
+      "context": "A gallery extends its opening hours.",
+      "goal": "Reduce avoidable light exposure."
+    },
+    "art.why": {
+      "kind": "hypothesis",
+      "text": "A snapshot hides accumulated exposure",
+      "origin": "ai",
+      "problem": "art",
+      "pattern": "dose",
+      "prediction": "Longer display hours raise lux-hours at comparable illuminance.",
+      "disproof": "The object receives no additional light during extended hours."
+    },
+    "art.plan": {
+      "kind": "proposal",
+      "text": "Reduce avoidable light exposure.",
+      "origin": "ai",
+      "hypothesis": "art.why",
+      "fix": "dose.fix",
+      "action": "Compare display schedules using logged lux-hours before changing exhibits.",
+      "assumptions": [
+        "The sensor represents the object."
+      ]
+    },
+    "art.risk": {
+      "kind": "risk",
+      "text": "Watch for side effects",
+      "origin": "ai",
+      "proposal": "art.plan",
+      "harm": "Visitors lose access.",
+      "mitigation": "Compare rotations with accessible reproductions.",
+      "stopIf": "The alternative fails an access review."
+    },
+    "art.source": {
+      "kind": "evidence",
+      "text": "For visible light, the Canadian Conservation Institute discusses illuminance multiplied by time.",
+      "origin": "ai",
+      "target": "art.why",
+      "stance": "context",
+      "source": "https://www.canada.ca/en/conservation-institute/services/agents-deterioration/light.html"
+    },
+    "sound.domain": {
+      "kind": "domain",
+      "text": "Audio design",
+      "origin": "ai"
+    },
+    "sound": {
+      "kind": "problem",
+      "text": "A volume indicator conceals long listening sessions.",
+      "origin": "ai",
+      "domains": [
+        "sound.domain"
+      ],
+      "context": "A music player shows only the current level.",
+      "goal": "Make cumulative exposure visible."
+    },
+    "sound.why": {
+      "kind": "hypothesis",
+      "text": "A snapshot hides accumulated exposure",
+      "origin": "ai",
+      "problem": "sound",
+      "pattern": "dose",
+      "prediction": "Two playback histories end at the same level but show different exposure estimates.",
+      "disproof": "The current display already communicates exposure history accurately."
+    },
+    "sound.plan": {
+      "kind": "proposal",
+      "text": "Make cumulative exposure visible.",
+      "origin": "ai",
+      "hypothesis": "sound.why",
+      "fix": "dose.fix",
+      "action": "Compare two simulated listening histories using a validated audio exposure tool. Ask users which history has higher exposure.",
+      "assumptions": [
+        "The tool accounts for level and duration."
+      ]
+    },
+    "sound.risk": {
+      "kind": "risk",
+      "text": "Watch for side effects",
+      "origin": "ai",
+      "proposal": "sound.plan",
+      "harm": "A display implies a guarantee of safety.",
+      "mitigation": "Use mock data and explain uncertainty.",
+      "stopIf": "Testers interpret estimates as medical clearance."
+    },
+    "sound.source": {
+      "kind": "evidence",
+      "text": "WHO discusses both sound level and listening time.",
+      "origin": "ai",
+      "target": "sound.why",
+      "stance": "context",
+      "source": "https://www.who.int/news-room/questions-and-answers/item/deafness-and-hearing-loss-safe-listening/"
+    },
+    "art.to.sound": {
+      "kind": "transfer",
+      "text": "Show the history behind a single reading.",
+      "origin": "ai",
+      "fromProposal": "art.plan",
+      "toProposal": "sound.plan",
+      "shared": "Show the history behind a single reading.",
+      "difference": "Decibels are logarithmic. Multiplying dB by hours does not reproduce an acoustic dose.",
+      "check": "Use precomputed audio examples and compare comprehension with and without a history.",
+      "assessment": "candidate"
+    },
+    "burst": {
+      "kind": "pattern",
+      "text": "Arrivals bunch together",
+      "origin": "ai",
+      "mechanism": "Demand can exceed short-term capacity while average demand looks manageable."
+    },
+    "burst.fix": {
+      "kind": "fix",
+      "text": "Spread arrivals",
+      "origin": "ai",
+      "mechanism": "Separate arrivals in time while tracking total delay."
+    },
+    "road.domain": {
+      "kind": "domain",
+      "text": "Traffic engineering",
+      "origin": "ai"
+    },
+    "road": {
+      "kind": "problem",
+      "text": "A motorway merge repeatedly stalls.",
+      "origin": "ai",
+      "domains": [
+        "road.domain"
+      ],
+      "context": "Vehicles arrive from a ramp in groups.",
+      "goal": "Reduce total waiting across both roads."
+    },
+    "road.why": {
+      "kind": "hypothesis",
+      "text": "Arrivals bunch together",
+      "origin": "ai",
+      "problem": "road",
+      "pattern": "burst",
+      "prediction": "Queues follow clustered arrivals.",
+      "disproof": "The slowdown starts downstream before any burst."
+    },
+    "road.plan": {
+      "kind": "proposal",
+      "text": "Reduce total waiting across both roads.",
+      "origin": "ai",
+      "hypothesis": "road.why",
+      "fix": "burst.fix",
+      "action": "Replay observed arrival counts in a simulation with and without ramp metering.",
+      "assumptions": [
+        "The simulation includes ramp storage."
+      ]
+    },
+    "road.risk": {
+      "kind": "risk",
+      "text": "Watch for side effects",
+      "origin": "ai",
+      "proposal": "road.plan",
+      "harm": "Delay shifts to local streets.",
+      "mitigation": "Measure both queues.",
+      "stopIf": "The simulated ramp queue exceeds storage."
+    },
+    "road.source": {
+      "kind": "evidence",
+      "text": "Ramp metering regulates the rate at which traffic enters a highway.",
+      "origin": "ai",
+      "target": "road.why",
+      "stance": "context",
+      "source": "https://www.transportation.gov/sites/dot.gov/files/2023-12/IN-Multimodal-Freight-and-Mobility-Plan_Report.pdf#page=89"
+    },
+    "retry.domain": {
+      "kind": "domain",
+      "text": "Software reliability",
+      "origin": "ai"
+    },
+    "retry": {
+      "kind": "problem",
+      "text": "A service receives a second spike just after recovering.",
+      "origin": "ai",
+      "domains": [
+        "retry.domain"
+      ],
+      "context": "Clients retry after a shared timeout.",
+      "goal": "Reduce peak retry traffic without losing completed jobs."
+    },
+    "retry.why": {
+      "kind": "hypothesis",
+      "text": "Arrivals bunch together",
+      "origin": "ai",
+      "problem": "retry",
+      "pattern": "burst",
+      "prediction": "Retry timestamps bunch at fixed intervals.",
+      "disproof": "The spike consists entirely of new work."
+    },
+    "retry.plan": {
+      "kind": "proposal",
+      "text": "Reduce peak retry traffic without losing completed jobs.",
+      "origin": "ai",
+      "hypothesis": "retry.why",
+      "fix": "burst.fix",
+      "action": "Replay a synthetic queue with identical versus randomized retry delays at the same mean.",
+      "assumptions": [
+        "Jobs can wait for a bounded interval."
+      ]
+    },
+    "retry.risk": {
+      "kind": "risk",
+      "text": "Watch for side effects",
+      "origin": "ai",
+      "proposal": "retry.plan",
+      "harm": "Some jobs wait too long.",
+      "mitigation": "Compare tail latency and completion counts.",
+      "stopIf": "Deadline misses increase."
+    },
+    "retry.source": {
+      "kind": "evidence",
+      "text": "AWS discusses backoff and jitter for retries.",
+      "origin": "ai",
+      "target": "retry.why",
+      "stance": "context",
+      "source": "https://aws.amazon.com/blogs/compute/building-well-architected-serverless-applications-building-in-resiliency-part-1/"
+    },
+    "road.to.retry": {
+      "kind": "transfer",
+      "text": "Spread arrivals at a bottleneck.",
+      "origin": "ai",
+      "fromProposal": "road.plan",
+      "toProposal": "retry.plan",
+      "shared": "Spread arrivals at a bottleneck.",
+      "difference": "A ramp can have a central controller. Independent clients may have no shared clock or coordinator.",
+      "check": "Compare peak queue size and late jobs at equal demand.",
+      "assessment": "candidate"
+    },
+    "cue": {
+      "kind": "pattern",
+      "text": "An artificial signal disrupts orientation",
+      "origin": "ai",
+      "mechanism": "A bright source can interfere with natural navigation cues."
+    },
+    "cue.fix": {
+      "kind": "fix",
+      "text": "Reduce unnecessary signals",
+      "origin": "ai",
+      "mechanism": "Identify which sources are visible to the affected observer."
+    },
+    "turtle.domain": {
+      "kind": "domain",
+      "text": "Coastal planning",
+      "origin": "ai"
+    },
+    "turtle": {
+      "kind": "problem",
+      "text": "Hatchlings head inland.",
+      "origin": "ai",
+      "domains": [
+        "turtle.domain"
+      ],
+      "context": "Light spills onto a nesting beach.",
+      "goal": "Identify avoidable light spill."
+    },
+    "turtle.why": {
+      "kind": "hypothesis",
+      "text": "An artificial signal disrupts orientation",
+      "origin": "ai",
+      "problem": "turtle",
+      "pattern": "cue",
+      "prediction": "Reports cluster near visible artificial sources.",
+      "disproof": "Recorded events predate operation of the suspected lights."
+    },
+    "turtle.plan": {
+      "kind": "proposal",
+      "text": "Identify avoidable light spill.",
+      "origin": "ai",
+      "hypothesis": "turtle.why",
+      "fix": "cue.fix",
+      "action": "Review existing lighting audits and wildlife reports with local conservation staff.",
+      "assumptions": [
+        "Records cover the same season."
+      ]
+    },
+    "turtle.risk": {
+      "kind": "risk",
+      "text": "Watch for side effects",
+      "origin": "ai",
+      "proposal": "turtle.plan",
+      "harm": "Sensitive nesting locations become public.",
+      "mitigation": "Use aggregated records.",
+      "stopIf": "A site can be identified."
+    },
+    "turtle.source": {
+      "kind": "evidence",
+      "text": "Florida FWC describes disruption of sea finding by artificial lighting.",
+      "origin": "ai",
+      "target": "turtle.why",
+      "stance": "context",
+      "source": "https://myfwc.com/wildlifehabitats/wildlife/sea-turtle/lighting/disorientations/"
+    },
+    "bird.domain": {
+      "kind": "domain",
+      "text": "Maritime operations",
+      "origin": "ai"
+    },
+    "bird": {
+      "kind": "problem",
+      "text": "Migrating birds gather around illuminated vessels.",
+      "origin": "ai",
+      "domains": [
+        "bird.domain"
+      ],
+      "context": "Deck lights are visible at night.",
+      "goal": "Identify unnecessary lighting during migration."
+    },
+    "bird.why": {
+      "kind": "hypothesis",
+      "text": "An artificial signal disrupts orientation",
+      "origin": "ai",
+      "problem": "bird",
+      "pattern": "cue",
+      "prediction": "Sightings cluster around illuminated decks on comparable nights.",
+      "disproof": "Observations occur equally on comparable unlit decks."
+    },
+    "bird.plan": {
+      "kind": "proposal",
+      "text": "Identify unnecessary lighting during migration.",
+      "origin": "ai",
+      "hypothesis": "bird.why",
+      "fix": "cue.fix",
+      "action": "Review historic deck logs and light inventories with a vessel operator.",
+      "assumptions": [
+        "Observation effort is comparable."
+      ]
+    },
+    "bird.risk": {
+      "kind": "risk",
+      "text": "Watch for side effects",
+      "origin": "ai",
+      "proposal": "bird.plan",
+      "harm": "Essential safety lighting is misclassified.",
+      "mitigation": "Exclude required lights from consideration.",
+      "stopIf": "Safety status is uncertain."
+    },
+    "bird.source": {
+      "kind": "evidence",
+      "text": "US Fish and Wildlife Service describes attraction and disorientation near artificial lights.",
+      "origin": "ai",
+      "target": "bird.why",
+      "stance": "context",
+      "source": "https://www.fws.gov/sites/default/files/documents/2025-01/reducing-bird-collisions-with-vessels-final.pdf"
+    },
+    "turtle.to.bird": {
+      "kind": "transfer",
+      "text": "Audit light from the affected observer’s viewpoint.",
+      "origin": "ai",
+      "fromProposal": "turtle.plan",
+      "toProposal": "bird.plan",
+      "shared": "Audit light from the affected observer’s viewpoint.",
+      "difference": "A beach-level line of sight differs from an aerial approach.",
+      "check": "Check whether the inventory includes upward light and excludes essential lighting.",
+      "assessment": "candidate"
+    },
+    "art.to.turtle": {
+      "kind": "transfer",
+      "text": "Both problems involve light.",
+      "origin": "ai",
+      "fromProposal": "art.plan",
+      "toProposal": "turtle.plan",
+      "shared": "Both problems involve light.",
+      "difference": "Annual lux-hours at a stationary exhibit omit the direction of a visible source during a short navigation event.",
+      "check": "Reject the annual exposure budget as a proxy for orientation. Two equal totals can have opposite directions.",
+      "assessment": "rejected"
+    }
+  }
+}

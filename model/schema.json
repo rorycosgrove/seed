@@ -1,0 +1,578 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SEED graph v0.1",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "0.1"
+    },
+    "mode": {
+      "enum": [
+        "illustration",
+        "field"
+      ]
+    },
+    "records": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9._-]*$"
+      },
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/domain"
+          },
+          {
+            "$ref": "#/$defs/pattern"
+          },
+          {
+            "$ref": "#/$defs/problem"
+          },
+          {
+            "$ref": "#/$defs/hypothesis"
+          },
+          {
+            "$ref": "#/$defs/fix"
+          },
+          {
+            "$ref": "#/$defs/proposal"
+          },
+          {
+            "$ref": "#/$defs/transfer"
+          },
+          {
+            "$ref": "#/$defs/risk"
+          },
+          {
+            "$ref": "#/$defs/trial"
+          },
+          {
+            "$ref": "#/$defs/result"
+          },
+          {
+            "$ref": "#/$defs/evidence"
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "version",
+    "mode",
+    "records"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "domain": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "domain"
+        },
+        "text": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "origin": {
+          "enum": [
+            "human",
+            "ai",
+            "joint",
+            "imported"
+          ]
+        },
+        "extensions": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "kind",
+        "text",
+        "origin"
+      ],
+      "additionalProperties": false
+    },
+    "pattern": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "pattern"
+        },
+        "text": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "origin": {
+          "enum": [
+            "human",
+            "ai",
+            "joint",
+            "imported"
+          ]
+        },
+        "mechanism": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "extensions": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "kind",
+        "text",
+        "origin",
+        "mechanism"
+      ],
+      "additionalProperties": false
+    },
+    "problem": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "problem"
+        },
+        "text": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "origin": {
+          "enum": [
+            "human",
+            "ai",
+            "joint",
+            "imported"
+          ]
+        },
+        "domains": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._-]*$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "context": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "goal": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "extensions": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "kind",
+        "text",
+        "origin",
+        "domains",
+        "context",
+        "goal"
+      ],
+      "additionalProperties": false
+    },
+    "hypothesis": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "hypothesis"
+        },
+        "text": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "origin": {
+          "enum": [
+            "human",
+            "ai",
+            "joint",
+            "imported"
+          ]
+        },
+        "problem": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9._-]*$"
+        },
+        "pattern": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9._-]*$"
+        },
+        "prediction": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "disproof": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "extensions": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "kind",
+        "text",
+        "origin",
+        "problem",
+        "pattern",
+        "prediction",
+        "disproof"
+      ],
+      "additionalProperties": false
+    },
+    "fix": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "fix"
+        },
+        "text": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "origin": {
+          "enum": [
+            "human",
+            "ai",
+            "joint",
+            "imported"
+          ]
+        },
+        "mechanism": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "extensions": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "kind",
+        "text",
+        "origin",
+        "mechanism"
+      ],
+      "additionalProperties": false
+    },
+    "proposal": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "proposal"
+        },
+        "text": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "origin": {
+          "enum": [
+            "human",
+            "ai",
+            "joint",
+            "imported"
+          ]
+        },
+        "hypothesis": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9._-]*$"
+        },
+        "fix": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9._-]*$"
+        },
+        "action": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "extensions": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "kind",
+        "text",
+        "origin",
+        "hypothesis",
+        "fix",
+        "action",
+        "assumptions"
+      ],
+      "additionalProperties": false
+    },
+    "transfer": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "transfer"
+        },
+        "text": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "origin": {
+          "enum": [
+            "human",
+            "ai",
+            "joint",
+            "imported"
+          ]
+        },
+        "fromProposal": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9._-]*$"
+        },
+        "toProposal": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9._-]*$"
+        },
+        "shared": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "difference": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "check": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "extensions": {
+          "type": "object"
+        },
+        "assessment": {
+          "enum": [
+            "candidate",
+            "rejected",
+            "under-test"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "text",
+        "origin",
+        "fromProposal",
+        "toProposal",
+        "shared",
+        "difference",
+        "check"
+      ],
+      "additionalProperties": false
+    },
+    "risk": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "risk"
+        },
+        "text": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "origin": {
+          "enum": [
+            "human",
+            "ai",
+            "joint",
+            "imported"
+          ]
+        },
+        "proposal": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9._-]*$"
+        },
+        "harm": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "mitigation": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "stopIf": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "extensions": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "kind",
+        "text",
+        "origin",
+        "proposal",
+        "harm",
+        "mitigation",
+        "stopIf"
+      ],
+      "additionalProperties": false
+    },
+    "trial": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "trial"
+        },
+        "text": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "origin": {
+          "enum": [
+            "human",
+            "ai",
+            "joint",
+            "imported"
+          ]
+        },
+        "proposal": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9._-]*$"
+        },
+        "measure": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "unit": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "better": {
+          "enum": [
+            "higher",
+            "lower"
+          ]
+        },
+        "comparison": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "extensions": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "kind",
+        "text",
+        "origin",
+        "proposal",
+        "measure",
+        "unit",
+        "better",
+        "comparison"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "result"
+        },
+        "text": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "origin": {
+          "enum": [
+            "human",
+            "ai",
+            "joint",
+            "imported"
+          ]
+        },
+        "trial": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9._-]*$"
+        },
+        "before": {
+          "type": "number"
+        },
+        "after": {
+          "type": "number"
+        },
+        "limitations": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "extensions": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "kind",
+        "text",
+        "origin",
+        "trial",
+        "before",
+        "after",
+        "limitations"
+      ],
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "evidence"
+        },
+        "text": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "origin": {
+          "enum": [
+            "human",
+            "ai",
+            "joint",
+            "imported"
+          ]
+        },
+        "target": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9._-]*$"
+        },
+        "stance": {
+          "enum": [
+            "supports",
+            "challenges",
+            "context"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "extensions": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "kind",
+        "text",
+        "origin",
+        "target",
+        "stance",
+        "source"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
